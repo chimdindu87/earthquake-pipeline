@@ -1,0 +1,30 @@
+name: Load older USGS data (one time)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [backfill_usgs.py, .github/workflows/backfill-usgs.yml]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: vsadata
+          workload_identity_provider: projects/520866113769/locations/global/workloadIdentityPools/github/providers/earthquake-pipeline
+          service_account: earthquake-pipeline@vsadata.iam.gserviceaccount.com
+      - run: python backfill_usgs.py
+        env:
+          GCP_PROJECT: vsadata

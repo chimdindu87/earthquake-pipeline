@@ -1,0 +1,15 @@
+name: earthquakes
+version: "1.0"
+config-version: 2
+profile: earthquakes
+
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [checks] # the tests folder holds the Python tests
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  earthquakes:
+    +materialized: table

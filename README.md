@@ -5,7 +5,7 @@ The data behind *Earthquakes of a Century*. Once a day it saves a copy of two pu
 | Source | What it gives us |
 | --- | --- |
 | [NOAA Significant Earthquake Database](https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/earthquakes) | Deaths, injuries and damage, back to 1921 |
-| [USGS earthquake catalog](https://earthquake.usgs.gov/fdsnws/event/1/) | Every magnitude 5 or higher earthquake in the last 30 days |
+| [USGS earthquake catalog](https://earthquake.usgs.gov/fdsnws/event/1/) | Every magnitude 4 or higher earthquake: the last 30 days each night, plus a one-time load back to 1921 |
 
 ## How it works
 
@@ -18,8 +18,10 @@ The data behind *Earthquakes of a Century*. Once a day it saves a copy of two pu
 
 `load.py` then loads the copies into BigQuery, one row per earthquake per copy, with the original record untouched. GitHub signs in to Google without a stored key. `setup_gcp.sh` is the one-time setup for that.
 
+dbt then turns the raw copies into clean tables and tests them. The SQL is in `models`, and the tests are in `checks`. If a test fails, the run fails.
+
 Run the save yourself with `python capture.py`. It needs Python 3.9 or newer and nothing else.
 
 ## Next
 
-Clean, match and check the copies with dbt, then feed the app.
+Match the two sources, keep a history of every toll change, then feed the app.

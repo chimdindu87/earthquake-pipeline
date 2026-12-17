@@ -1,2 +1,4 @@
 __pycache__/
 gha-creds-*.json
+target/
+logs/

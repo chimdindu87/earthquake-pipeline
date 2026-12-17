@@ -1,0 +1,42 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: earthquakes
+    description: Daily copies, exactly as each source sent them.
+    tables:
+      - name: raw_noaa
+      - name: raw_usgs
+      - name: raw_usgs_history
+
+models:
+  - name: stg_noaa
+    description: >
+      NOAA's significant earthquakes, cleaned. One row per earthquake for each copy we saved,
+      so a change in a death toll shows up as two rows.
+    columns:
+      - name: saved_on
+        description: The day we saved this copy (UTC)
+        data_tests: [not_null]
+      - name: noaa_id
+        description: NOAA's id for the earthquake
+        data_tests: [not_null]
+      - name: happened_at
+        description: Date and time (UTC). Empty when NOAA doesn't know the minute
+      - name: time_known_to
+        description: How exact the time is
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [minute, hour, day, month, year]
+      - name: deaths
+        description: >
+          People killed, including by the tsunami or landslides it set off. Uses NOAA's total,
+          or its count for the earthquake alone when there is no total. Empty means no number is recorded
+      - name: deaths_without_a_count
+        description: True when NOAA says people died but gives no number. These must not be shown as zero
+        data_tests: [not_null]
+      - name: damage_usd_millions
+        description: Cost of damage in the dollars of that year, not adjusted for inflation
+      - name: country
+        data_tests: [not_null]

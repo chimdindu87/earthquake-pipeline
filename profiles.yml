@@ -1,0 +1,10 @@
+earthquakes:
+  target: prod
+  outputs:
+    prod:
+      type: bigquery
+      method: oauth # uses whoever is signed in: GitHub at night, or you on your own computer
+      project: vsadata
+      dataset: earthquakes
+      location: US
+      threads: 4

@@ -1,7 +1,7 @@
 """Save today's copy of the two earthquake sources, exactly as received.
 
 NOAA: every significant earthquake since 1921, with deaths and damage.
-USGS: every magnitude 5+ earthquake in the last 30 days.
+USGS: every magnitude 4+ earthquake in the last 30 days.
 
 A copy is written only when something changed, so each file marks a real change.
 Uses the Python standard library only.
@@ -54,7 +54,7 @@ def noaa(today):
 
 
 def usgs(today):
-    body = get(USGS, {"format": "geojson", "minmagnitude": 5,
+    body = get(USGS, {"format": "geojson", "minmagnitude": 4,
                       "starttime": today - dt.timedelta(days=30), "endtime": today + dt.timedelta(days=1)})
     return sorted(body["features"], key=lambda f: f["id"])
 
