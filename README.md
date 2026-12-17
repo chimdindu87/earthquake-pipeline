@@ -26,6 +26,12 @@ dbt then turns the raw copies into clean tables and tests them. The SQL is in `m
 
 Run the save yourself with `python capture.py`. It needs Python 3.9 or newer and nothing else.
 
-## Next
+## The app
 
-Feed the app.
+The app is in `docs`, as plain HTML and JavaScript. `export_app.py` rewrites its data file each night, but only if every check passed. `pages.yml` then publishes the folder to GitHub Pages:
+
+https://chimdindu87.github.io/earthquake-pipeline/
+
+It uses [D3](https://d3js.org) (ISC licence), [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) and the Saira and Saira Stencil One fonts (SIL Open Font License).
+
+Designed by Chimdi Nwosu, VizSight Analytics.

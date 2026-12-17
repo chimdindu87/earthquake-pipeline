@@ -1,0 +1,41 @@
+name: Publish the app
+
+# GitHub doesn't republish a Pages site when the nightly robot commits,
+# so this runs after every nightly save and puts the new data live.
+on:
+  workflow_run:
+    workflows: [Save daily copy]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ["docs/**", .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main # the newest commit, including the one the nightly run just made
+      - name: Check the app's files are all there
+        run: |
+          for f in index.html explorer.html earthquakes.js info.js; do test -s docs/$f; done
+          node -e 'global.window={};for(const f of ["earthquakes","info"])(0,eval)(require("fs").readFileSync("docs/"+f+".js","utf8"));if(window.EQ_INFO.earthquakes!==window.EQ.e.length)throw Error("counts do not match")'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v5
