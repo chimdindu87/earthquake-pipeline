@@ -34,6 +34,12 @@ jobs:
         run: |
           for f in index.html explorer.html earthquakes.js info.js; do test -s docs/$f; done
           node -e 'global.window={};for(const f of ["earthquakes","info"])(0,eval)(require("fs").readFileSync("docs/"+f+".js","utf8"));if(window.EQ_INFO.earthquakes!==window.EQ.e.length)throw Error("counts do not match")'
+      - name: Stamp the file links, so browsers never show an old copy
+        run: |
+          v=$(git rev-parse --short HEAD)
+          sed -i -E "s/src=\"([a-z0-9.-]+\.js)\"/src=\"\1?v=$v\"/g; s/xf\.src='explorer\.html'/xf.src='explorer.html?v=$v'/" docs/index.html docs/explorer.html
+          grep -q "explorer.html?v=$v" docs/index.html
+          grep -q "earthquakes.js?v=$v" docs/explorer.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
