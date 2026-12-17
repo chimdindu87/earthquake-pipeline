@@ -31,11 +31,12 @@ pairs as (
             = timestamp_add(timestamp_trunc(noaa.happened_at, hour), interval next_hour hour)
 ),
 
--- A lower score is a closer match. Time, place and magnitude all count
+-- A lower score is a closer match. Magnitude counts triple, because a smaller shock can come seconds before
+-- the main one. In 1969 NOAA gave the time of a 6.2 and the size of the 8.2 that followed a minute later
 scored as (
     select
         *,
-        seconds_apart / {{ strong_seconds }} + km_apart / {{ strong_km }} + ifnull(magnitude_apart, 1) as score
+        seconds_apart / {{ strong_seconds }} + km_apart / {{ strong_km }} + 3 * ifnull(magnitude_apart, 0.5) as score
     from pairs
     where seconds_apart <= {{ max_seconds }} and km_apart <= {{ max_km }}
 ),
@@ -59,7 +60,10 @@ select
     best.usgs_id,
     case
         when best.usgs_id is null then 'none'
-        when best.seconds_apart <= {{ strong_seconds }} and best.km_apart <= {{ strong_km }} then 'strong'
+        when
+            best.seconds_apart <= {{ strong_seconds }} and best.km_apart <= {{ strong_km }}
+            and ifnull(best.magnitude_apart, 0) < 1
+            then 'strong'
         else 'likely'
     end as match_strength,
     case

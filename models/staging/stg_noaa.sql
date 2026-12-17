@@ -21,8 +21,9 @@ fields as (
         lax_float64(record.EQ_DEPTH) as depth_km,
         lax_float64(record.EQ_MAGNITUDE) as magnitude,
         lax_int64(record.INTENSITY) as shaking_intensity,
-        -- The total counts tsunamis and landslides too. Use the earthquake's own count when there is no total
+        -- The total counts tsunamis, landslides and linked eruptions too. Use the earthquake's own count when there is no total
         coalesce(nullif(lax_int64(record.DEATHS_TOTAL), 0), nullif(lax_int64(record.DEATHS), 0)) as deaths,
+        lax_int64(record.DEATHS) as deaths_earthquake_only,
         greatest(
             coalesce(lax_int64(record.DEATHS_AMOUNT_ORDER_TOTAL), 0),
             coalesce(lax_int64(record.DEATHS_AMOUNT_ORDER), 0)
@@ -36,6 +37,7 @@ fields as (
             nullif(lax_int64(record.HOUSES_DESTROYED_TOTAL), 0), nullif(lax_int64(record.HOUSES_DESTROYED), 0)
         ) as homes_destroyed,
         coalesce(lax_string(record.FLAG_TSUNAMI) = '1', false) as caused_tsunami,
+        coalesce(lax_string(record.FLAG_VOL_EVENT) = '1', false) as linked_to_eruption,
         lax_string(record.URL) as noaa_url
     from raw
 )
@@ -71,10 +73,12 @@ select
     magnitude,
     shaking_intensity,
     deaths,
+    deaths_earthquake_only,
     deaths is null and deaths_size_code > 0 as deaths_without_a_count,
     injuries,
     damage_usd_millions,
     homes_destroyed,
     caused_tsunami,
+    linked_to_eruption,
     noaa_url
 from fields

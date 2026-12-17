@@ -33,6 +33,12 @@ models:
         description: >
           People killed, including by the tsunami or landslides it set off. Uses NOAA's total,
           or its count for the earthquake alone when there is no total. Empty means no number is recorded
+      - name: deaths_earthquake_only
+        description: NOAA's count for the earthquake alone, without tsunamis, landslides or eruptions
+      - name: linked_to_eruption
+        description: >
+          True when a volcano erupted too. NOAA's total can include its victims. In 1982 the El Chichon
+          earthquake killed 10 people, but the total is 1,879
       - name: deaths_without_a_count
         description: True when NOAA says people died but gives no number. These must not be shown as zero
         data_tests: [not_null]

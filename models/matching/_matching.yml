@@ -13,7 +13,7 @@ models:
         data_tests: [unique]
       - name: match_strength
         description: >
-          strong is within 16 seconds and 100 km. likely is within 2 minutes and 300 km. none is no match
+          strong is within 16 seconds, 100 km and 1 magnitude. likely is within 2 minutes and 300 km. none is no match
         data_tests:
           - not_null
           - accepted_values:
