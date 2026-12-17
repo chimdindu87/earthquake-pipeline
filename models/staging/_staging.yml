@@ -40,3 +40,17 @@ models:
         description: Cost of damage in the dollars of that year, not adjusted for inflation
       - name: country
         data_tests: [not_null]
+
+  - name: stg_usgs
+    description: USGS earthquakes of magnitude 4 and up since 1921, cleaned. One row per earthquake, newest version.
+    columns:
+      - name: usgs_id
+        data_tests: [not_null, unique]
+      - name: happened_at
+        data_tests: [not_null]
+      - name: event_type
+        description: Nearly all are earthquakes. A few are explosions, mine collapses or landslides
+      - name: alert_level
+        description: >
+          The USGS early warning of deaths and damage: green, yellow, orange or red.
+          This is an estimate, so it must never be added to a death toll
