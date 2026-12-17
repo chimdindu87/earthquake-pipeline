@@ -4,9 +4,6 @@ name: Fire drill
 # The second job is meant to fail: that is the alarm, and GitHub should send an email.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [drill.py, .github/workflows/drill.yml]
 
 permissions:
   contents: read
