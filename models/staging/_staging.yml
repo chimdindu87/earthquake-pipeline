@@ -6,6 +6,7 @@ sources:
     description: Daily copies, exactly as each source sent them.
     tables:
       - name: raw_noaa
+        identifier: "{{ var('prefix', '') }}raw_noaa" # the fire drill reads its own copy
       - name: raw_usgs
       - name: raw_usgs_history
 

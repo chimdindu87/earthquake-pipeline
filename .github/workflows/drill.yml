@@ -1,0 +1,63 @@
+name: Fire drill
+
+# Plants bad data in a copy to prove the checks work. Run it by hand after changing a check.
+# The second job is meant to fail: that is the alarm, and GitHub should send an email.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [drill.py, .github/workflows/drill.yml]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: daily # never at the same time as the nightly run
+
+env:
+  GCP_PROJECT: vsadata
+
+jobs:
+  checks:
+    name: Try every problem
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: vsadata
+          workload_identity_provider: projects/520866113769/locations/global/workloadIdentityPools/github/providers/earthquake-pipeline
+          service_account: earthquake-pipeline@vsadata.iam.gserviceaccount.com
+      - run: python -u drill.py
+      - if: always()
+        run: python drill.py clean
+
+  alarm:
+    name: Sound the alarm (this one should fail)
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: vsadata
+          workload_identity_provider: projects/520866113769/locations/global/workloadIdentityPools/github/providers/earthquake-pipeline
+          service_account: earthquake-pipeline@vsadata.iam.gserviceaccount.com
+      - run: python drill.py alarm
+      - name: Build from the bad data, exactly as the nightly run would
+        run: >
+          dbt build --profiles-dir . --vars '{"prefix": "drill_"}'
+          --select source:raw.raw_noaa stg_noaa noaa_toll_changes
+          --exclude resource_type:unit_test --indirect-selection cautious
+      - if: always()
+        run: python drill.py clean
