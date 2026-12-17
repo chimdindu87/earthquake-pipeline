@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: app_earthquakes
+    description: The table behind Earthquakes of a Century. One row per earthquake, from NOAA's newest copy.
+    columns:
+      - name: noaa_id
+        data_tests: [not_null, unique]
+      - name: noaa_copy_from
+        description: The day we saved the NOAA copy this came from
+        data_tests: [not_null]

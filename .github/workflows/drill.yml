@@ -4,6 +4,11 @@ name: Fire drill
 # The second job is meant to fail: that is the alarm, and GitHub should send an email.
 on:
   workflow_dispatch:
+    inputs:
+      alarm:
+        description: Also sound the alarm, to test the email
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -37,6 +42,7 @@ jobs:
   alarm:
     name: Sound the alarm (this one should fail)
     needs: checks
+    if: inputs.alarm
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -54,7 +60,7 @@ jobs:
       - name: Build from the bad data, exactly as the nightly run would
         run: >
           dbt build --profiles-dir . --vars '{"prefix": "drill_"}'
-          --select source:raw.raw_noaa stg_noaa noaa_toll_changes
+          --select source:raw.raw_noaa stg_noaa noaa_toll_changes app_earthquakes
           --exclude resource_type:unit_test --indirect-selection cautious
       - if: always()
         run: python drill.py clean

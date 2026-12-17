@@ -16,9 +16,10 @@ from google.cloud import bigquery
 
 PROJECT = os.environ["GCP_PROJECT"]
 DATA = f"{PROJECT}.earthquakes"
-TABLES = ["raw_noaa", "stg_noaa", "noaa_toll_changes"]
+HELD_BACK = ["noaa_toll_changes", "app_earthquakes"]  # these must keep their last good version
+TABLES = ["raw_noaa", "stg_noaa", *HELD_BACK]
 DBT = ["dbt", "build", "--profiles-dir", ".", "--vars", json.dumps({"prefix": "drill_"}),
-       "--select", "source:raw.raw_noaa", "stg_noaa", "noaa_toll_changes",
+       "--select", "source:raw.raw_noaa", "stg_noaa", *HELD_BACK,
        "--exclude", "resource_type:unit_test", "--indirect-selection", "cautious"]
 HAITI = "LAX_INT64(record.YEAR) = 2010 AND LAX_INT64(record.DEATHS_TOTAL) = 316000"
 
@@ -65,6 +66,11 @@ def changed_at(client, prefix=""):
     return {t: client.get_table(f"{DATA}.{prefix}{t}").modified for t in TABLES}
 
 
+def safe_tables(client):
+    times = changed_at(client, "drill_")
+    return [times[t] for t in HELD_BACK]
+
+
 def dbt():
     """Run the checks on the copy. Returns the ones that failed, and the tables that were held back."""
     out = subprocess.run(DBT, capture_output=True, text=True)
@@ -91,11 +97,11 @@ def drill(client):
     if failed:
         raise RuntimeError(f"Healthy data should pass, but these failed: {failed}")
     print("PASSED  Healthy data, nothing planted")
-    good = changed_at(client, "drill_")["noaa_toll_changes"]
+    good = safe_tables(client)
     for problem in PROBLEMS:
         plant(client, problem)
         failed, held = dbt()
-        kept = changed_at(client, "drill_")["noaa_toll_changes"] == good
+        kept = safe_tables(client) == good
         if failed and kept:
             print(f"CAUGHT  {problem}: {', '.join(failed)}")
         else:
@@ -103,7 +109,7 @@ def drill(client):
             print(f"MISSED  {problem}")
             reset(client)
             dbt()
-            good = changed_at(client, "drill_")["noaa_toll_changes"]
+            good = safe_tables(client)
     if changed_at(client) != real:
         raise RuntimeError("A real table changed during the drill")
     print(f"\nCaught {len(PROBLEMS) - len(missed)} of {len(PROBLEMS)}. The real tables were not touched.")

@@ -28,6 +28,10 @@ fields as (
             coalesce(lax_int64(record.DEATHS_AMOUNT_ORDER_TOTAL), 0),
             coalesce(lax_int64(record.DEATHS_AMOUNT_ORDER), 0)
         ) as deaths_size_code,
+        greatest(
+            coalesce(lax_int64(record.DAMAGE_AMOUNT_ORDER_TOTAL), 0),
+            coalesce(lax_int64(record.DAMAGE_AMOUNT_ORDER), 0)
+        ) as damage_size_code,
         coalesce(nullif(lax_int64(record.INJURIES_TOTAL), 0), nullif(lax_int64(record.INJURIES), 0)) as injuries,
         coalesce(
             nullif(lax_float64(record.DAMAGE_MILLIONS_DOLLARS_TOTAL), 0),
@@ -75,8 +79,10 @@ select
     deaths,
     deaths_earthquake_only,
     deaths is null and deaths_size_code > 0 as deaths_without_a_count,
+    deaths_size_code,
     injuries,
     damage_usd_millions,
+    damage_size_code,
     homes_destroyed,
     caused_tsunami,
     linked_to_eruption,

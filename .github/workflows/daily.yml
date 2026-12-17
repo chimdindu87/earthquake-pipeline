@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [capture.py, load.py, requirements.txt, dbt_project.yml, profiles.yml, "models/**", "macros/**", "checks/**", .github/workflows/daily.yml]
+    paths: [capture.py, load.py, export_app.py, requirements.txt, dbt_project.yml, profiles.yml, "models/**", "macros/**", "checks/**", .github/workflows/daily.yml]
 
 permissions:
   contents: write
@@ -48,6 +48,15 @@ jobs:
           GCP_PROJECT: vsadata
       - name: Build and test the clean tables
         run: dbt build --profiles-dir .
+      - name: Write the app's data file, only if every check passed
+        run: python export_app.py
+        env:
+          GCP_PROJECT: vsadata
+      - name: Commit the app's data file
+        run: |
+          git add docs
+          git commit -m "App data $(date -u +%F)" || exit 0
+          git push
       - name: Fail the run if a source failed, so GitHub sends an email
         if: steps.pull.outcome == 'failure'
         run: exit 1

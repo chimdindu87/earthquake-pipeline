@@ -43,6 +43,12 @@ models:
       - name: deaths_without_a_count
         description: True when NOAA says people died but gives no number. These must not be shown as zero
         data_tests: [not_null]
+      - name: deaths_size_code
+        description: NOAA's rough size of the toll. 0 is none, 1 is up to 50, 2 is 51 to 100, 3 is 101 to 1,000, 4 is over 1,000
+      - name: damage_size_code
+        description: >
+          NOAA's rough size of the damage, used when there is no dollar amount. 0 is none, 1 is under $1 million,
+          2 is up to $5 million, 3 is up to $25 million, 4 is more than that
       - name: damage_usd_millions
         description: Cost of damage in the dollars of that year, not adjusted for inflation
       - name: country
