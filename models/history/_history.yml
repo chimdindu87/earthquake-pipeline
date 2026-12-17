@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: noaa_toll_changes
+    description: Every time NOAA changed a death toll, or added or removed an earthquake. Starts 17 December 2026.
+    columns:
+      - name: changed_on
+        description: The day of the first saved copy that shows the change
+        data_tests: [not_null]
+      - name: noaa_id
+        data_tests: [not_null]
+      - name: difference
+        description: Deaths now minus deaths before. No count is treated as 0
+
+# The real table stays empty until NOAA changes something, so this proves the logic with made-up rows
+unit_tests:
+  - name: toll_changes_finds_every_kind_of_change
+    model: noaa_toll_changes
+    given:
+      - input: ref('stg_noaa')
+        rows:
+          - {saved_on: 2026-01-01, noaa_id: 1, deaths: 10}
+          - {saved_on: 2026-01-01, noaa_id: 2, deaths: 50}
+          - {saved_on: 2026-01-01, noaa_id: 3, deaths: null}
+          - {saved_on: 2026-01-01, noaa_id: 4, deaths: 7}
+          - {saved_on: 2026-01-01, noaa_id: 5, deaths: 99}
+          # Two days later, so a missed day must not matter
+          - {saved_on: 2026-01-03, noaa_id: 1, deaths: 25}
+          - {saved_on: 2026-01-03, noaa_id: 2, deaths: 40}
+          - {saved_on: 2026-01-03, noaa_id: 3, deaths: 3}
+          - {saved_on: 2026-01-03, noaa_id: 5, deaths: 99}
+          - {saved_on: 2026-01-03, noaa_id: 6, deaths: 8}
+    expect:
+      rows:
+        - {changed_on: 2026-01-03, noaa_id: 1, what_changed: Toll went up, deaths_before: 10, deaths_now: 25, difference: 15}
+        - {changed_on: 2026-01-03, noaa_id: 2, what_changed: Toll went down, deaths_before: 50, deaths_now: 40, difference: -10}
+        - {changed_on: 2026-01-03, noaa_id: 3, what_changed: First death count, deaths_before: null, deaths_now: 3, difference: 3}
+        - {changed_on: 2026-01-03, noaa_id: 4, what_changed: Earthquake removed, deaths_before: 7, deaths_now: null, difference: -7}
+        - {changed_on: 2026-01-03, noaa_id: 6, what_changed: Earthquake added, deaths_before: null, deaths_now: 8, difference: 8}
