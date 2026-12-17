@@ -3,8 +3,8 @@
 Each earthquake becomes one row: the day we saved it, its id, and the full record
 exactly as received. dbt cleans it up later.
 
-Only copies that are not in BigQuery yet are loaded. Loading a day again replaces
-that day, so nothing is ever counted twice.
+Copies that are not in BigQuery yet are loaded, plus the latest one, in case it was
+saved again the same day. Loading a day again replaces it, so nothing counts twice.
 """
 import gzip, json, os, pathlib, sys
 
@@ -37,8 +37,8 @@ def loaded_days(client, table):
 def load_source(client, dataset, source):
     table = f"{dataset}.raw_{source}"
     done = loaded_days(client, table)
-    new = [p for p in sorted((RAW / source).glob("*.json.gz")) if p.name[:10] not in done]
-    for path in new:
+    files = sorted((RAW / source).glob("*.json.gz"))
+    for path in [p for p in files if p.name[:10] not in done or p == files[-1]]:
         data = rows(path, source)
         day = path.name[:10]
         job = client.load_table_from_json(
@@ -54,8 +54,6 @@ def load_source(client, dataset, source):
         if job.output_rows != len(data):
             raise RuntimeError(f"{source} {day}: sent {len(data)} rows, BigQuery has {job.output_rows}")
         print(f"{source} {day}: {len(data)} rows loaded")
-    if not new:
-        print(f"{source}: nothing new")
 
 
 def main():

@@ -38,6 +38,11 @@ class Load(unittest.TestCase):
         load.load_source(self.client, "p.d", "noaa")
         self.assertEqual(self.targets(), ["p.d.raw_noaa$20261218"])
 
+    def test_loads_the_latest_day_again(self):
+        self.client.query_and_wait.return_value = [mock.Mock(saved_on=d) for d in ("2026-12-17", "2026-12-18")]
+        load.load_source(self.client, "p.d", "noaa")
+        self.assertEqual(self.targets(), ["p.d.raw_noaa$20261218"])
+
     def test_stops_if_rows_go_missing(self):
         self.client.get_table.side_effect = NotFound("none yet")
         self.client.load_table_from_json.return_value.output_rows = 0

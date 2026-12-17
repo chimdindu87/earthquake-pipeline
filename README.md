@@ -16,8 +16,10 @@ The data behind *Earthquakes of a Century*. Once a day it saves a copy of two pu
 - If NOAA's list suddenly shrinks by more than 2%, nothing is saved and the run fails, so a person can look.
 - If one source is down, the other is still saved.
 
-Run it yourself with `python capture.py`. It needs Python 3.9 or newer and nothing else.
+`load.py` then loads the copies into BigQuery, one row per earthquake per copy, with the original record untouched. GitHub signs in to Google without a stored key. `setup_gcp.sh` is the one-time setup for that.
+
+Run the save yourself with `python capture.py`. It needs Python 3.9 or newer and nothing else.
 
 ## Next
 
-Clean, match and check the copies with dbt in BigQuery, then feed the app.
+Clean, match and check the copies with dbt, then feed the app.

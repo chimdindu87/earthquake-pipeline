@@ -6,10 +6,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [capture.py, .github/workflows/daily.yml]
+    paths: [capture.py, load.py, requirements.txt, .github/workflows/daily.yml]
 
 permissions:
   contents: write
+  id-token: write # lets this run prove to Google which repo it is
 
 concurrency: daily
 
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install -q -r requirements.txt
       - run: python -m unittest discover -s tests
       - name: Pull both sources
         id: pull
@@ -34,6 +36,16 @@ jobs:
           git add data
           git commit -m "Daily copy $(date -u +%F)" || exit 0
           git push
+      - name: Sign in to Google Cloud, no key needed
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: vsadata
+          workload_identity_provider: projects/520866113769/locations/global/workloadIdentityPools/github/providers/earthquake-pipeline
+          service_account: earthquake-pipeline@vsadata.iam.gserviceaccount.com
+      - name: Load into BigQuery
+        run: python load.py
+        env:
+          GCP_PROJECT: vsadata
       - name: Fail the run if a source failed, so GitHub sends an email
         if: steps.pull.outcome == 'failure'
         run: exit 1
