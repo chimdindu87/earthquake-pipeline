@@ -30,6 +30,8 @@ models:
           - accepted_values:
               arguments:
                 values: [minute, hour, day, month, year]
+      - name: hour
+        description: Hour of the day (UTC). NOAA sometimes knows the hour but not the minute
       - name: deaths
         description: >
           People killed, including by the tsunami or landslides it set off. Uses NOAA's total,

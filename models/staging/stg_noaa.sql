@@ -60,6 +60,7 @@ select
     year,
     month,
     day,
+    hour,
     case country_raw
         when 'USA' then 'United States'
         when 'USA TERRITORY' then 'United States (territory)'

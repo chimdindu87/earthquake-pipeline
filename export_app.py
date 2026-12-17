@@ -17,9 +17,9 @@ FIELDS = ["year", "month", "day", "hour", "minute", "magnitude", "depth_km", "la
           "region_code", "shaking_intensity", "deaths", "deaths_size_code", "injuries", "damage_usd_millions",
           "damage_size_code", "homes_destroyed", "caused_tsunami", "place"]
 SQL = """
-    SELECT *, EXTRACT(HOUR FROM happened_at) AS hour, EXTRACT(MINUTE FROM happened_at) AS minute
+    SELECT *, EXTRACT(MINUTE FROM happened_at) AS minute
     FROM `{project}.earthquakes.app_earthquakes`
-    ORDER BY year, IFNULL(month, 0), IFNULL(day, 0), IFNULL(happened_at, TIMESTAMP '1900-01-01'), noaa_id
+    ORDER BY year, IFNULL(month, 0), IFNULL(day, 0), IFNULL(hour, 0), IFNULL(minute, 0), noaa_id
 """
 
 
