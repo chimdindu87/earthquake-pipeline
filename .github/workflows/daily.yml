@@ -1,0 +1,39 @@
+name: Save daily copy
+
+on:
+  schedule:
+    - cron: "17 10 * * *" # 10:17 UTC, 2:17 am in Vancouver (3:17 in summer)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [capture.py, .github/workflows/daily.yml]
+
+permissions:
+  contents: write
+
+concurrency: daily
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests
+      - name: Pull both sources
+        id: pull
+        continue-on-error: true
+        run: python capture.py
+      - name: Commit what was saved
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "Daily copy $(date -u +%F)" || exit 0
+          git push
+      - name: Fail the run if a source failed, so GitHub sends an email
+        if: steps.pull.outcome == 'failure'
+        run: exit 1
