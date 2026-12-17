@@ -20,8 +20,12 @@ The data behind *Earthquakes of a Century*. Once a day it saves a copy of two pu
 
 dbt then turns the raw copies into clean tables and tests them. The SQL is in `models`, and the tests are in `checks`. If a test fails, the run fails.
 
+## Fire drill
+
+`drill.py` plants nine kinds of bad data in a copy, one at a time, and reports which ones the checks catch. The real tables are never touched. Run it from the Actions tab after changing a check. Its last job is meant to fail, because that is the alarm.
+
 Run the save yourself with `python capture.py`. It needs Python 3.9 or newer and nothing else.
 
 ## Next
 
-Match the two sources, keep a history of every toll change, then feed the app.
+Feed the app.

@@ -6,7 +6,7 @@ never written to, and the copy is deleted at the end.
 The copy holds two days. The first is the newest real copy. The second is the same data with one
 problem planted in it, as if NOAA had sent it to us tonight.
 
-    python drill.py         try every problem, one at a time
+    python drill.py         try every problem, one at a time. Fails if the checks miss any
     python drill.py alarm   plant one and leave it there, so the next dbt run fails
     python drill.py clean   delete the copy
 """
