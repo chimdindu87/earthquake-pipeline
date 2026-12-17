@@ -183,4 +183,6 @@ const trace=p=>{const c=$('#sg'),[k,w,h]=fit(c),b=h-20,m=b/2,X=t=>2+(t-Y0)/SPAN*
 const play=()=>{const t0=performance.now();const s=n=>{const p=STILL?1:cl((n-t0)/2600);trace(p);if(p<1&&cup)requestAnimationFrame(s)};requestAnimationFrame(s)};
 const hold=v=>{cup=v;rest.forEach(x=>x.inert=!!v)},begin=f=>{if(!cup)return;hold(0);cover.classList.add('up');first=1;layout();setTimeout(()=>{cover.hidden=true;if(f)f();else $('#arr button').focus({preventScroll:true})},STILL?0:900)};
 hold(1);document.fonts.load('600 13px Saira').finally(play);addEventListener('resize',()=>{if(cup)trace(1)});$('#st').onclick=()=>begin();$('#sx').onclick=()=>{load();begin(()=>setTimeout(()=>go.click(),500))};const home=()=>{cover.hidden=false;void cover.offsetWidth;cover.classList.remove('up');hold(1);trace(1);$('#st').focus({preventScroll:true})};$('#ab').onclick=$('#hm').onclick=$('#ht').onclick=home;
-cover.addEventListener('keydown',v=>{if(v.key=='Escape')begin()})}</script></body></html>
+cover.addEventListener('keydown',v=>{if(v.key=='Escape')begin()})
+/* a link or a refresh on #explorer opens the explorer */
+if(location.hash=='#explorer'){try{history.replaceState(null,'',location.pathname+location.search)}catch{}$('#sx').click()}}</script></body></html>
