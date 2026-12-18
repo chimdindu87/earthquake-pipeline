@@ -53,7 +53,7 @@ aside{scrollbar-width:none}aside::-webkit-scrollbar{display:none}
 <script src="earthquakes.js"></script><script src="info.js"></script><script src="land.js"></script><script src="qrcode.js"></script><script src="d3-hierarchy.min.js"></script><script src="common.js"></script><script src="about.js"></script>
 <script>{
 const cv=$('#cv'),pv=$('#pv'),tip=$('#tip');let g,W,H,q,PW,PH,lw=0,lhh=0;
-$('#yr').max=Y1;const S={by:'quake',y:1921,m:0,sel:NAMED('Northern Venezuela'),hov:null};
+$('#yr').max=Y1;const S={by:'quake',y:1921,m:0,sel:LATEST,hov:null};
 const D=[];{let r=0;for(const e of E){const v=e.dth/100;let n=Math.floor(v);r+=v-n;while(r>=1){n++;r--}for(let i=0;i<n;i++)D.push(e);e.n=n}}
 const N=D.length,px=new Float32Array(N),py=new Float32Array(N),sx=new Float32Array(N),sy=new Float32Array(N),tx=new Float32Array(N),ty=new Float32Array(N),al=new Float32Array(N).fill(1),sz=[2,2];let dl=new Float32Array(N),T=1,labels=[],fr=0,first=1;
 const BY={quake:'By earthquake',map:'Where it struck',decade:'By decade',mag:'By magnitude',place:'By country',hour:'By hour of the day',top:'The deadliest'};
@@ -157,7 +157,7 @@ cv.onpointermove=v=>{if(T<1)return;const e=dot(v);show(e,v);if(e!=S.hov){S.hov=e
 const pd=v=>{const[x,y]=at(v,pv);let b=null,m=120;for(const h of ph){const d=(h[0]-x)**2+(h[1]-y)**2;if(d<m){m=d;b=h[2]}}return b};pv.onpointermove=v=>show(pd(v),v);pv.onpointerleave=()=>show(null);pv.onclick=v=>{const e=pd(v);if(e){S.sel=e;peers();draw()}};
 const lead=()=>{const P=S.by=='top'&&pair();if(P){S.sel=P.a;peers()}};$('#arr').onclick=v=>{const b=v.target.closest('button');if(b){S.by=b.dataset.k;lead();text();layout()}};
 $('#yr').oninput=v=>{S.y=+v.target.value;$('#yo').textContent=S.y;lead();text();layout()};$('#mm').oninput=v=>{S.m=+v.target.value;$('#mo').textContent=S.m?S.m.toFixed(1):'Any';lead();text();layout()};
-$('#gv').onclick=()=>give(S.sel.y==2026?S.sel:NAMED('Northern Venezuela'));
+$('#gv').onclick=()=>give(S.sel.y==YR?S.sel:LATEST);
 const rs=()=>{[g,W,H]=fit(cv);[q,PW,PH]=fit(pv);mset();if(Math.abs(W-lw)>2||Math.abs(H-lhh)>2){lw=W;lhh=H;layout()}else draw();peers()};text();document.fonts.load('700 16px Saira').finally(()=>{new ResizeObserver(rs).observe(cv);rs()});window.S=S;window.N=N;
 /* the way to the explorer: every dot leaves the chart and lands where its earthquake struck */
 const go=$('#go'),xf=$('#xf'),fly=$('#fly'),R0=Math.PI/180,cl=x=>x<0?0:x>1?1:x,seg=(t,a,b)=>cl((t-a)/(b-a)),SPIN=150;let f,FW,FH,ready=0,want=0,open=0,busy=0,pushed=0,skip=0,libs=0,LG,geo;

@@ -12,6 +12,7 @@ const INFO=EQ_INFO,Y0=INFO.first_year,Y1=Math.max(...E.map(e=>e.y)),SPAN=Y1-Y0+1
 const dmy=(s,m=MON)=>{const[y,a,b]=s.split('-').map(Number);return[b||'',a?m[a-1]:'',y].join(' ').trim()},ASOF=dmy(INFO.newest);
 const YR=Math.max(...E.filter(e=>e.dth).map(e=>e.y)),NOWY=+INFO.noaa_checked.slice(0,4),WHEN=YR==NOWY?'this year':'in '+YR,THIS=YR==NOWY?'This year':String(YR);
 const NAMED=n=>E.find(e=>e.nm==n)||E.reduce((a,b)=>b.dth>a.dth?b:a);
+const LATEST=E.filter(e=>e.y==YR).reduce((a,b)=>b.dth>a.dth?b:a);// deadliest of the latest year with deaths
 const nf=n=>Math.round(n).toLocaleString('en-US');
 const big=n=>n>=1e6?(n/1e6).toFixed(2)+' million':nf(n);
 const usd=m=>m>=1e6?'$'+(m/1e6).toFixed(1)+' trillion':m>=1e3?'$'+(m/1e3).toFixed(m>=1e4?0:1)+' billion':m>0?'$'+(m<10?m.toFixed(1):nf(m))+' million':'not recorded';
