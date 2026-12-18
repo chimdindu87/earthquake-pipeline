@@ -19,3 +19,5 @@ run_at_utc,source,status,rows,changed,note
 2026-12-17T03:47:29+00:00,usgs,ok,928,False,
 2026-12-17T16:40:20+00:00,noaa,failed,0,False,HTTP Error 503: Service Unavailable
 2026-12-17T16:40:21+00:00,usgs,ok,949,True,
+2026-12-18T16:23:12+00:00,noaa,failed,0,False,HTTP Error 500: Internal Server Error
+2026-12-18T16:23:13+00:00,usgs,ok,935,True,
