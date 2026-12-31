@@ -45,3 +45,5 @@ run_at_utc,source,status,rows,changed,note
 2026-12-29T18:07:14+00:00,usgs,ok,917,True,
 2026-12-30T17:44:35+00:00,noaa,ok,3634,False,
 2026-12-30T17:44:35+00:00,usgs,ok,908,True,
+2026-12-31T17:58:23+00:00,noaa,ok,3634,False,
+2026-12-31T17:58:24+00:00,usgs,ok,807,True,
